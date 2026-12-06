@@ -1,0 +1,12 @@
+# Base de datos local: no subir expedientes ni datos de prueba
+tramites.db
+*.db
+
+# Archivos del entorno local
+.qodo/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.DS_Store

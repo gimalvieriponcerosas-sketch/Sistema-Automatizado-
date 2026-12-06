@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestión de trámites | MPY</title>
+  <style>
+    :root {
+      --navy: #10284f;
+      --blue: #165dce;
+      --ink: #1d2b42;
+      --muted: #6b7890;
+      --line: #dfe6ef;
+      --bg: #f5f7fb;
+      --green: #087c59;
+      --red: #b42318;
+      --amber: #aa6500;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 "Segoe UI", Arial, sans-serif;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px max(22px, calc((100vw - 1180px) / 2));
+      color: white;
+      background: linear-gradient(120deg, #10284f, #174fa8);
+    }
+
+    .brand { font-size: 19px; font-weight: 700; }
+    .sub { font-size: 13px; opacity: .78; }
+
+    .local {
+      padding: 7px 12px;
+      border: 1px solid #ffffff55;
+      border-radius: 30px;
+      background: #ffffff20;
+      font-size: 12px;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 26px auto;
+      padding: 0 18px;
+    }
+
+    .title {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    h1 { margin: 0; color: var(--navy); font-size: 25px; }
+    .title p { margin: 4px 0 0; color: var(--muted); }
+    button { border: 0; cursor: pointer; font: inherit; }
+
+    .primary {
+      padding: 10px 16px;
+      border-radius: 9px;
+      color: white;
+      background: var(--blue);
+      font-weight: 600;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .analytics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .bar-list { display: grid; gap: 13px; margin-top: 16px; }
+    .bar-item { display: grid; gap: 5px; }
+    .bar-label { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
+    .bar-track { height: 9px; overflow: hidden; border-radius: 9px; background: #edf1f7; }
+    .bar-fill { height: 100%; min-width: 2px; border-radius: inherit; background: var(--blue); }
+    .bar-fill.green { background: var(--green); }
+    .bar-fill.amber { background: #e5a11a; }
+    .bar-fill.red { background: var(--red); }
+    .bar-empty { color: var(--muted); font-size: 13px; }
+
+    .analytics-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 0 0 16px;
+    }
+
+    .metric { padding: 15px 18px; border: 1px solid var(--line); border-radius: 12px; background: white; }
+    .metric span { display: block; color: var(--muted); font-size: 13px; }
+    .metric strong { color: var(--navy); font-size: 22px; }
+
+    .card, .panel {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+      box-shadow: 0 3px 12px #142b4e08;
+    }
+
+    .card { padding: 16px; }
+    .card span { display: block; color: var(--muted); font-size: 13px; }
+    .card strong { color: var(--navy); font-size: 25px; }
+    .panel { margin-bottom: 16px; padding: 18px; }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .panel h2 { margin: 0; color: var(--navy); font-size: 17px; }
+
+    input, select, textarea {
+      padding: 9px 10px;
+      border: 1px solid #ccd6e3;
+      border-radius: 8px;
+      color: var(--ink);
+      background: white;
+      font: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid #a9c7ff;
+      border-color: var(--blue);
+    }
+
+    .tools { display: flex; gap: 8px; }
+    .tools input { width: 220px; }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; min-width: 830px; border-collapse: collapse; }
+
+    th {
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #edf0f5;
+      font-size: 13px;
+    }
+
+    tbody tr:last-child td { border-bottom: 0; }
+    .code { color: var(--blue); font-weight: 700; }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 30px;
+      background: #edf1f7;
+      font-size: 12px;
+    }
+
+    .tag.red { color: var(--red); background: #fff0ef; }
+    .tag.amber { color: var(--amber); background: #fff5df; }
+    .tag.green { color: var(--green); background: #e8f7f1; }
+    .risk { font-weight: 700; }
+    .risk.high { color: var(--red); }
+    .risk.mid { color: var(--amber); }
+    .risk.low { color: var(--green); }
+    .table-select { padding: 6px; font-size: 12px; }
+    .table-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .export-button { padding: 8px 11px; border-radius: 8px; color: white; background: var(--green); text-decoration: none; font-size: 13px; font-weight: 600; }
+    .delete-button { padding: 6px 9px; border: 1px solid #f2c9c6; border-radius: 7px; color: var(--red); background: white; font-size: 12px; }
+    .delete-button:hover { background: #fff0ef; }
+    .empty { padding: 30px; color: var(--muted); text-align: center; }
+    .foot { padding: 8px 2px; color: var(--muted); font-size: 12px; }
+
+    .modal {
+      position: fixed;
+      z-index: 3;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: #0c1c33a6;
+    }
+
+    .modal.show { display: flex; }
+
+    .dialog {
+      width: min(560px, 100%);
+      padding: 22px;
+      border-radius: 14px;
+      background: white;
+      box-shadow: 0 15px 60px #0003;
+    }
+
+    .dialog h2 { margin: 0 0 16px; color: var(--navy); }
+    .form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+    .field textarea { min-height: 70px; resize: vertical; }
+    .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+    .secondary {
+      padding: 9px 14px;
+      border-radius: 8px;
+      color: var(--ink);
+      background: #eef2f7;
+    }
+
+    .notice {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      display: none;
+      padding: 12px 16px;
+      border-radius: 9px;
+      color: white;
+      background: var(--navy);
+      box-shadow: 0 5px 20px #0002;
+    }
+
+    .hint { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+
+    @media (max-width: 700px) {
+      header { padding: 16px; }
+      .local { display: none; }
+      .title { align-items: start; flex-direction: column; gap: 12px; }
+      .cards { grid-template-columns: 1fr 1fr; }
+      .analytics { grid-template-columns: 1fr; }
+      .analytics-metrics { grid-template-columns: 1fr 1fr; }
+      .tools input { width: 150px; }
+      .form { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">Municipalidad Provincial de Yau</div>
+      <div class="sub">Sistema local de gestión de trámites</div>
+    </div>
+    <div class="local">● Base de datos en este equipo</div>
+  </header>
+
+  <main class="wrap">
+    <div class="title">
+      <div>
+        <h1>Panel de atención</h1>
+        <p>Seguimiento de solicitudes y alertas de plazo</p>
+      </div>
+      <button class="primary" onclick="openModal()">＋ Registrar trámite</button>
+    </div>
+
+    <section class="cards">
+      <div class="card"><span>Trámites registrados</span><strong id="total">0</strong></div>
+      <div class="card"><span>En proceso</span><strong id="progress">0</strong></div>
+      <div class="card"><span>En riesgo o vencidos</span><strong id="alerts">0</strong></div>
+      <div class="card"><span>Resueltos</span><strong id="done">0</strong></div>
+    </section>
+
+    <section class="analytics">
+      <div class="panel">
+        <h2>Trámites por estado</h2>
+        <div class="bar-list" id="statusChart"></div>
+      </div>
+      <div class="panel">
+        <h2>Trámites por tipo</h2>
+        <div class="bar-list" id="procedureChart"></div>
+      </div>
+      <div class="panel">
+        <h2>Trámites por área</h2>
+        <div class="bar-list" id="areaChart"></div>
+      </div>
+    </section>
+
+    <section class="analytics-metrics">
+      <div class="metric">
+        <span>Mediana de días para resolver</span>
+        <strong id="medianDays">—</strong>
+      </div>
+      <div class="metric">
+        <span>Trámites resueltos dentro del plazo</span>
+        <strong id="onTimeRate">—</strong>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Consulta ciudadana</h2>
+          <span class="hint">El ciudadano puede revisar el estado con el código de seguimiento.</span>
+        </div>
+      </div>
+      <form id="trackForm" class="tools">
+        <input id="trackCode" placeholder="Ej. MPY-261205123456" required>
+        <button class="primary">Consultar estado</button>
+      </form>
+      <div id="trackResult"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Expedientes</h2>
+        <div class="table-tools">
+          <a class="export-button" href="/api/export.xlsx">Descargar Excel</a>
+          <input id="search" placeholder="Buscar código, trámite o ciudadano…" oninput="render()">
+          <select id="filter" onchange="render()">
+            <option value="">Todos los estados</option>
+            <option>Recibido</option>
+            <option>En revisión</option>
+            <option>Observado</option>
+            <option>Aprobado</option>
+            <option>Rechazado</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>CÓDIGO / CIUDADANO</th>
+              <th>TRÁMITE</th>
+              <th>ÁREA</th>
+              <th>VENCE</th>
+              <th>ESTADO</th>
+              <th>RIESGO</th>
+              <th>ACCIÓN</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="hint" id="modelHint">Las predicciones son apoyo para priorizar; la decisión corresponde al personal municipal.</p>
+    </section>
+
+    <div class="foot">Prototipo local. Los datos se guardan en el archivo tramites.db de esta computadora.</div>
+  </main>
+
+  <div class="modal" id="modal">
+    <div class="dialog">
+      <h2>Registrar nuevo trámite</h2>
+      <form id="newCaseForm">
+        <div class="form">
+          <label class="field">
+            Nombre del ciudadano
+            <input name="citizen" required>
+          </label>
+          <label class="field">
+            Tipo de trámite
+            <select name="procedure">
+              <option>Licencia de funcionamiento</option>
+              <option>Licencia de edificación</option>
+              <option>Constancia o certificado</option>
+              <option>Trámite tributario</option>
+              <option>Solicitud por mesa de partes</option>
+              <option>Otro</option>
+            </select>
+          </label>
+          <label class="field">
+            Área responsable
+            <input name="area" required placeholder="Ej. Desarrollo Urbano">
+          </label>
+          <label class="field">
+            Fecha de ingreso
+            <input name="received" type="date" required>
+          </label>
+          <label class="field">
+            Fecha límite
+            <input name="due" type="date" required>
+          </label>
+          <label class="field full">
+            Notas iniciales
+            <textarea name="notes" placeholder="Detalle opcional"></textarea>
+          </label>
+        </div>
+        <div class="actions">
+          <button type="button" class="secondary" onclick="closeModal()">Cancelar</button>
+          <button class="primary">Guardar trámite</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="notice" id="notice"></div>
+
+  <script>
+    let cases = [];
+
+    const $ = (id) => document.getElementById(id);
+
+    function toast(message) {
+      $('notice').textContent = message;
+      $('notice').style.display = 'block';
+      setTimeout(() => $('notice').style.display = 'none', 2600);
+    }
+
+    function openModal() {
+      $('modal').classList.add('show');
+      $('newCaseForm').elements.received.value = new Date().toISOString().slice(0, 10);
+    }
+
+    function closeModal() {
+      $('modal').classList.remove('show');
+    }
+
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (character) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[character]);
+    }
+
+    async function load() {
+      try {
+        const response = await fetch('/api/cases');
+        cases = await response.json();
+        render();
+      } catch (error) {
+        toast('No se pudo conectar con el servidor local.');
+      }
+    }
+
+    function drawBars(elementId, entries, colors = []) {
+      const container = $(elementId);
+      if (!entries.length) {
+        container.innerHTML = '<span class="bar-empty">Todavía no hay datos para mostrar.</span>';
+        return;
+      }
+
+      const max = Math.max(...entries.map((entry) => entry.count), 1);
+      container.innerHTML = entries.map((entry, index) => {
+        const width = Math.max(3, Math.round(entry.count / max * 100));
+        const color = colors[index % colors.length] || '';
+        return `
+          <div class="bar-item">
+            <div class="bar-label"><span>${esc(entry.label)}</span><strong>${entry.count}</strong></div>
+            <div class="bar-track"><div class="bar-fill ${color}" style="width:${width}%"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function countBy(items, key) {
+      const counts = new Map();
+      items.forEach((item) => counts.set(item[key], (counts.get(item[key]) || 0) + 1));
+      return [...counts.entries()]
+        .map(([label, count]) => ({ label, count }))
+        .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+    }
+
+    function updateAnalytics() {
+      const statusOrder = ['Recibido', 'En revisión', 'Observado', 'Aprobado', 'Rechazado'];
+      const statusCounts = countBy(cases, 'status');
+      const statusMap = new Map(statusCounts.map((entry) => [entry.label, entry.count]));
+      const statusColors = ['blue', 'blue', 'amber', 'green', 'red'];
+
+      drawBars('statusChart', statusOrder.map((label) => ({
+        label,
+        count: statusMap.get(label) || 0
+      })), statusColors);
+      drawBars('procedureChart', countBy(cases, 'procedure').slice(0, 6));
+      drawBars('areaChart', countBy(cases, 'area').slice(0, 6));
+
+      const closed = cases.filter((item) => ['Aprobado', 'Rechazado'].includes(item.status));
+      if (!closed.length) {
+        $('medianDays').textContent = 'Sin datos';
+        $('onTimeRate').textContent = 'Sin datos';
+        return;
+      }
+
+      const resolutionDays = closed.map((item) => {
+        const start = new Date(item.received + 'T00:00:00');
+        const end = new Date(item.updated + 'T00:00:00');
+        return Math.max(0, Math.round((end - start) / 86400000));
+      }).sort((a, b) => a - b);
+      const middle = Math.floor(resolutionDays.length / 2);
+      const median = resolutionDays.length % 2
+        ? resolutionDays[middle]
+        : Math.round((resolutionDays[middle - 1] + resolutionDays[middle]) / 2);
+      const onTime = closed.filter((item) => item.updated <= item.due).length;
+
+      $('medianDays').textContent = median + (median === 1 ? ' día' : ' días');
+      $('onTimeRate').textContent = Math.round(onTime / closed.length * 100) + '%';
+    }
+
+    function render() {
+      const query = $('search').value.toLowerCase();
+      const filter = $('filter').value;
+      const filtered = cases.filter((item) => {
+        const matchesState = !filter || item.status === filter;
+        const text = [item.code, item.citizen, item.procedure, item.area].join(' ').toLowerCase();
+        return matchesState && (!query || text.includes(query));
+      });
+
+      $('total').textContent = cases.length;
+      $('progress').textContent = cases.filter((item) => !['Aprobado', 'Rechazado'].includes(item.status)).length;
+      $('alerts').textContent = cases.filter((item) =>
+        !['Aprobado', 'Rechazado'].includes(item.status) && (item.risk >= 60 || item.days_left < 0)
+      ).length;
+      $('done').textContent = cases.filter((item) => ['Aprobado', 'Rechazado'].includes(item.status)).length;
+      updateAnalytics();
+
+      const model = cases[0]?.model || 'Estimación inicial por reglas; se entrenará al reunir historial suficiente';
+      $('modelHint').textContent = model + ' · La predicción solo apoya la priorización; la decisión corresponde al personal municipal.';
+
+      if (!filtered.length) {
+        const message = cases.length
+          ? 'No se encontraron resultados.'
+          : 'Aún no hay trámites. Registra el primero con el botón superior.';
+        $('rows').innerHTML = `<tr><td colspan="7" class="empty">${message}</td></tr>`;
+        return;
+      }
+
+      $('rows').innerHTML = filtered.map((item) => {
+        const riskClass = item.risk >= 60 ? 'high' : item.risk >= 35 ? 'mid' : 'low';
+        const stateClass = item.status === 'Aprobado'
+          ? 'green'
+          : item.status === 'Rechazado'
+            ? 'red'
+            : item.status === 'Observado'
+              ? 'amber'
+              : '';
+        const daysLabel = item.days_left < 0
+          ? `Vencido hace ${-item.days_left} d`
+          : item.days_left === 0
+            ? 'Vence hoy'
+            : `Quedan ${item.days_left} d`;
+        const statuses = ['Recibido', 'En revisión', 'Observado', 'Aprobado', 'Rechazado'];
+        const options = statuses.map((status) =>
+          `<option ${status === item.status ? 'selected' : ''}>${status}</option>`
+        ).join('');
+
+        return `
+          <tr>
+            <td><span class="code">${esc(item.code)}</span><br>${esc(item.citizen)}</td>
+            <td>${esc(item.procedure)}</td>
+            <td>${esc(item.area)}</td>
+            <td>${esc(item.due)}<br><small>${daysLabel}</small></td>
+            <td>
+              <select class="table-select tag ${stateClass}" onchange="updateStatus(${item.id}, this.value)">
+                ${options}
+              </select>
+            </td>
+            <td><span class="risk ${riskClass}">${item.risk}%</span><br><small>${item.risk >= 60 ? 'Priorizar' : 'Normal'}</small></td>
+            <td><button class="delete-button" onclick="deleteCase(${item.id}, '${esc(item.code)}')">Borrar</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    $('newCaseForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(event.target));
+      const response = await fetch('/api/cases', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        toast(result.error || 'Error al guardar');
+        return;
+      }
+
+      closeModal();
+      event.target.reset();
+      toast('Trámite registrado. Código: ' + result.code);
+      $('trackCode').value = result.code;
+      load();
+    });
+
+    $('trackForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const code = $('trackCode').value.trim();
+      const response = await fetch('/api/track?code=' + encodeURIComponent(code));
+      const result = await response.json();
+
+      if (!response.ok) {
+        $('trackResult').innerHTML = `<p class="tag red">${esc(result.error)}</p>`;
+        return;
+      }
+
+      const item = result.case;
+      const updates = result.events.map((entry) =>
+        `<li>${esc(entry.created)} — ${esc(entry.message)}</li>`
+      ).join('');
+
+      $('trackResult').innerHTML = `
+        <div style="margin-top:14px;padding:14px;background:#f5f8fd;border-radius:9px">
+          <b>${esc(item.code)} · ${esc(item.procedure)}</b>
+          <p>
+            Estado actual: <span class="tag">${esc(item.status)}</span>
+            · Área: ${esc(item.area)}<br>
+            Fecha de ingreso: ${esc(item.received)} · Fecha límite: ${esc(item.due)}
+          </p>
+          <b>Actualizaciones</b>
+          <ul>${updates}</ul>
+        </div>
+      `;
+    });
+
+    async function updateStatus(id, status) {
+      const observation = status === 'Observado';
+      const transfer = confirm('¿Este trámite se derivó a otra área?');
+      const response = await fetch('/api/cases/' + id, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status, observation, transfer })
+      });
+
+      if (response.ok) {
+        toast('Estado actualizado; el ciudadano ya puede consultar el cambio');
+        load();
+      } else {
+        toast('No se pudo actualizar el estado');
+      }
+    }
+
+    async function deleteCase(id, code) {
+      const confirmed = confirm(`¿Deseas borrar el trámite ${code} y su historial? Esta acción no se puede deshacer.`);
+      if (!confirmed) return;
+
+      const response = await fetch('/api/cases/' + id, { method: 'DELETE' });
+      const result = await response.json();
+      if (!response.ok) {
+        toast(result.error || 'No se pudo borrar el trámite');
+        return;
+      }
+
+      toast('Trámite eliminado');
+      load();
+    }
+
+    load();
+    setInterval(load, 30000);
+  </script>
+</body>
+</html>
